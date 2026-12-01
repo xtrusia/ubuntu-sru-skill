@@ -1,0 +1,22 @@
+# Ubuntu kernel SRU patch mail
+
+Use this procedure when preparing a cherry-pick or backport on an Ubuntu kernel Git tree as patch mail to submit to `kernel-team@lists.ubuntu.com`. Keep it apart from the quilt, debdiff and MR procedure for UA/UCA packages. At the time of work, check the [kernel SRU overview](https://ubuntu.com/kernel/docs/explanation/stable-release-updates/), the [stable patch format](https://documentation.ubuntu.com/kernel/reference/stable-patch-format/) and the [patch acceptance criteria](https://documentation.ubuntu.com/kernel/reference/patch-acceptance-criteria/).
+
+## Preparing and applying
+
+1. Check the target kernels, the per-release Launchpad tasks and whether the fix is already applied. A regular SRU needs a public Launchpad bug and a short `BugLink: https://bugs.launchpad.net/bugs/<number>` as the first body line of each patch and of the cover letter. For separate paths such as ESM/FIPS, check the recipient and BugLink rules for that case.
+2. Check that the upstream commit is in mainline or stable, and search for follow-up fixes to the same problem or `Fixes:` references. Fetch the newest `master-next` of the target release, then create a separate branch per release. Check the base and working tree state of each branch.
+3. If it applies without conflict, bring it in with `git cherry-pick -s -x <sha>`, keeping the upstream author, body and existing trailers. If the user GPG-signs commits, add `-S`, and add it again on a commit rewritten to add the BugLink or edit the message. If there was a conflict or a code adjustment, describe the change, change the provenance to `(backported from commit <sha>)`, and write `[Name: what was adjusted]` right below it. A plain application uses `(cherry picked from commit <sha>)`.
+4. Keep existing `Signed-off-by` lines as the history of the delivery path, and put the submitter's `Signed-off-by` last. Even when the upstream author and the SRU submitter are the same person, add the final submitter sign-off again. The GPG signature is separate from `Signed-off-by` and does not travel in the patch mail. Only if the user GPG-signs commits, sign with `-S` and check with `git verify-commit HEAD`.
+
+## Mail draft
+
+- The subject of each patch has the form `[SRU][release letter][PATCH i/N] <original subject>`, and a cover letter is included even for a single patch. The cover letter carries the same BugLink and the `[Impact]`, `[Fix]`, `[Test Plan]` and `[Where problems could occur]` evidence from the bug. Do not describe a test you did not actually run as done.
+- For a **J/N/R bundle with one patch per release**, the subject format is `[SRU][J/N/R][PATCH 0/1]` for the cover and `[SRU][J][PATCH 1/1]`, `[SRU][N][PATCH 1/1]`, `[SRU][R][PATCH 1/1]` for each patch. For other patch counts, compute the `N` of that series.
+- Generate with `git format-patch --cover-letter` on each release branch, and when combining several releases into one mail bundle, check subjects, order and diffstat. The `From:` in the mail header is the sender, and the first line `From <sha> Mon Sep 17 00:00:00 2001` is mbox format information. The first line of the cover letter may not correspond to a real commit.
+
+## Pre-submission checks and the sending boundary
+
+- On each branch, check the commit count against the base, the working tree, `git diff --check` (and `git verify-commit` if commits are GPG-signed). Check the subject, BugLink and final sign-off of each patch mail, and parse author, subject and body with `git mailinfo`. `git mailinfo` returns the subject separately in its output and writes only the body to the message file. Apply each patch independently on the base of its release and confirm the resulting tree equals the commit. If you rewrote a commit, match the mbox SHA and the body of the mail again.
+- Report the static application check of the code separately from actual hardware and regression tests. If there is no environment to run the bug's Test Plan, say it was not run.
+- Generating and checking drafts is not approval to send email. `git send-email` can send mail the moment it runs, and the sending step continues even after you close the editor opened by `--annotate`. To abort sending in Vim, use `:cq`. The sending configuration is the `[sendemail]` section. Do not work around a `[sendmail]` typo with `sendemail.forbidSendmailVariables=false`. On an SMTP error, do not assert whether the mail was sent without a success log or a receipt.
