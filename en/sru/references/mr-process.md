@@ -187,7 +187,7 @@ prebuild = [ ! -f .launchpad.yaml ] || rm .launchpad.yaml
 - **`pristine-tar` branch**: where `pristine-tar` stores the delta for bit-exact tarball regeneration
 - **`prebuild` hook**: `.launchpad.yaml` must not end up in the source package, so it is removed right before `gbp buildpackage`
 
-So an MR touches only the `stable/<series>` branch, and the other two branches are managed by the sponsor or automation.
+So an MR touches only the `stable/<series>` branch, and the other two branches are managed by the sponsor or automation. An upstream point release is the exception. Importing a new tarball changes all three branches, so it needs one MR per branch (section 5 of [point-release.md](point-release.md)).
 
 ### .launchpad.yaml (lpci recipe — do not touch)
 
@@ -204,7 +204,7 @@ A 4-stage pipeline runs. The series it builds on differ per branch (checked 2026
 - On a branch that has a `.launchpad.yaml`, **the moment you push** to your personal branch, Launchpad triggers `.launchpad.yaml` and runs the 4 stages above → UA/UCA build and test results appear **without running sbuild locally**
 - **The MR must include a `debian/changelog` entry.** The contributor prepares the candidate version, change description and LP bug reference, and the distribution follows the "Writing the changelog" rules above.
 - **The actual archive upload (`dput`) is still manual** — an uploader checks the CI results and sends a signed source upload to the unapproved queue. Merging the MR is not the archive upload
-- The contributor does not need to modify `.launchpad.yaml` or attach local build results to the MR. There is no need to create the gbp 3 branches either — change only the patch graph on `stable/<series>`
+- The contributor does not need to modify `.launchpad.yaml` or attach local build results to the MR. There is no need to create the gbp 3 branches either — change only the patch graph on `stable/<series>` (an upstream point release is the exception above)
 
 ### Reference paths
 ```bash

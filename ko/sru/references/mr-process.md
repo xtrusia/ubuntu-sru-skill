@@ -187,7 +187,7 @@ prebuild = [ ! -f .launchpad.yaml ] || rm .launchpad.yaml
 - **`pristine-tar` branch**: `pristine-tar`가 bit-exact tarball 재생성용 delta를 저장
 - **`prebuild` hook**: source package에 `.launchpad.yaml`이 포함되면 안 되므로 `gbp buildpackage` 직전에 제거
 
-즉 MR은 `stable/<series>` 브랜치만 건드리고, 나머지 두 branch는 sponsor/automation이 관리한다.
+즉 MR은 `stable/<series>` 브랜치만 건드리고, 나머지 두 branch는 sponsor/automation이 관리한다. upstream point release는 예외다. 새 tarball을 가져오면 세 브랜치가 모두 바뀌므로 브랜치마다 MR을 낸다([point-release.md](point-release.md) 5절).
 
 ### .launchpad.yaml (lpci recipe — 건드리지 말 것)
 
@@ -204,7 +204,7 @@ prebuild = [ ! -f .launchpad.yaml ] || rm .launchpad.yaml
 - `.launchpad.yaml`이 있는 branch에서는 개인 branch에 **push하는 순간** Launchpad가 `.launchpad.yaml`을 트리거해 위 4단계를 자동 실행 → **로컬에서 sbuild를 돌리지 않아도** UA/UCA 빌드와 테스트 결과가 나온다
 - **MR에는 `debian/changelog` 엔트리가 반드시 포함**돼야 한다. 기여자가 후보 버전·변경 설명·LP bug reference를 준비하고, distribution은 위 "Changelog 작성" 규칙을 따른다.
 - **실제 archive 업로드(`dput`)는 여전히 수동** — 업로드 권한자가 CI 결과를 확인하고 signed source upload를 unapproved queue로 보낸다. MR 머지가 곧 archive 업로드는 아님
-- 기여자가 `.launchpad.yaml`을 수정하거나 로컬 빌드 결과를 MR에 첨부할 필요 없음. gbp 3-branch도 본인이 만들 필요 없음 — `stable/<series>` 패치 그래프만 수정
+- 기여자가 `.launchpad.yaml`을 수정하거나 로컬 빌드 결과를 MR에 첨부할 필요 없음. gbp 3-branch도 본인이 만들 필요 없음 — `stable/<series>` 패치 그래프만 수정 (upstream point release는 위의 예외)
 
 ### 참고 경로
 ```bash
