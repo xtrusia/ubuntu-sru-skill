@@ -135,8 +135,16 @@ git push git+ssh://<lp-user>@git.launchpad.net/~<lp-user>/ubuntu/+source/<packag
 
 ### Notes
 - **Several branches are pushed to one LP repository**, so always include the series in the branch name (for example `stable/2024.1/lp<bug-number>`). When deliverables on the same target branch get separate MRs, include the distribution too (see step 5)
-- **UCA-only releases** (Dalmatian, Epoxy and other releases between LTSes): they are not synced automatically from an Ubuntu Archive SRU, so they need a separate MR
-- **Automatic archive sync/copy**: there are paths where a Noble SRU is copied to `jammy-staging/caracal`, and a Jammy SRU to the corresponding UCA. `jammy-staging/caracal` is an archive staging path, not a git target branch or a changelog distribution. Automatic sync is not a reason to reuse the `noble` changelog stanza on a UCA branch, or to leave out a UCA deliverable or MR that was requested separately.
+- **UCA automatic sync principle**: only the UCA paired with an LTS is synced automatically from that LTS's UA SRU (`~cloud0`). The other UCA releases between LTSes (Dalmatian, Epoxy, Flamingo and so on) are uploaded directly to staging with `~cloudN` and need a separate MR. The pair is the UCA that puts the OpenStack release an LTS ships on top of the previous LTS.
+  - A staging path such as `jammy-staging/caracal` is an archive path, not a git target branch or a changelog distribution.
+  - Automatic sync is not a reason to reuse the UA changelog stanza on a UCA branch, or to leave out a UCA deliverable or MR that was requested separately.
+
+  | UA LTS | OpenStack | Paired UCA (changelog distribution) |
+  |---|---|---|
+  | Jammy 22.04 | Yoga | `focal-yoga` |
+  | Noble 24.04 | Caracal (2024.1) | `jammy-caracal` |
+  | Resolute 26.04 | Gazpacho (2026.1) | `noble-gazpacho` |
+
 - **Rewriting the history of a published personal branch**: get the user's approval for the push and the history rewrite, check the remote SHA, then use `git push --force-with-lease=refs/heads/<branch>:<expected-old-sha> ...`. After the push, check again that the remote SHA equals the intended local HEAD. Do not use `--force` just because it is a personal branch.
 - Always confirm the commit was made on the intended branch (pushing from another directory uploads the wrong commit)
 

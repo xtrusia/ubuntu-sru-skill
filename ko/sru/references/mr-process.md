@@ -135,8 +135,16 @@ git push git+ssh://<lp-user>@git.launchpad.net/~<lp-user>/ubuntu/+source/<packag
 
 ### 주의사항
 - **하나의 LP 저장소에 여러 브랜치를 push**하므로, 브랜치 이름에 시리즈를 반드시 포함 (예: `stable/2024.1/lp<bug-number>`). 같은 target branch의 산출물을 MR로 따로 낼 때는 distribution도 포함 (5단계 참조)
-- **UCA 전용 릴리스** (Dalmatian, Epoxy 등 LTS 사이 릴리스): Ubuntu Archive SRU에서 자동 sync되지 않으므로 별도 MR 필요
-- **자동 archive sync/copy**: Noble SRU → `jammy-staging/caracal`, Jammy SRU → 해당 UCA로 복사되는 경로가 있다. `jammy-staging/caracal`은 archive staging path이며 git target branch나 changelog distribution이 아니다. 자동 sync는 UCA branch에 `noble` changelog stanza를 재사용하거나, 별도로 요청된 UCA 산출물·MR을 생략할 근거가 아니다.
+- **UCA 자동 sync 원칙**: LTS와 짝인 UCA만 그 LTS의 UA SRU에서 자동 sync된다(`~cloud0`). 나머지 LTS 사이 UCA(Dalmatian, Epoxy, Flamingo 등)는 `~cloudN`으로 staging에 직접 올리고 별도 MR이 필요하다. 짝은 LTS가 싣는 OpenStack 릴리스를 직전 LTS 위에 올린 UCA다.
+  - `jammy-staging/caracal` 같은 staging path는 archive 경로이며 git target branch나 changelog distribution이 아니다.
+  - 자동 sync는 UCA branch에 UA changelog stanza를 재사용하거나, 별도로 요청된 UCA 산출물·MR을 생략할 근거가 아니다.
+
+  | UA LTS | OpenStack | 짝 UCA (changelog distribution) |
+  |---|---|---|
+  | Jammy 22.04 | Yoga | `focal-yoga` |
+  | Noble 24.04 | Caracal (2024.1) | `jammy-caracal` |
+  | Resolute 26.04 | Gazpacho (2026.1) | `noble-gazpacho` |
+
 - **공개한 개인 branch의 history를 다시 쓸 때**: push와 history rewrite에 대한 사용자 승인을 받은 뒤 remote SHA를 확인하고 `git push --force-with-lease=refs/heads/<branch>:<expected-old-sha> ...`를 사용한다. push 뒤 remote SHA가 의도한 local HEAD와 같은지 다시 확인한다. 개인 branch라는 이유로 `--force`를 사용하지 않는다.
 - 커밋이 의도한 브랜치에서 만들어졌는지 반드시 확인 (다른 디렉토리에서 push하면 잘못된 커밋이 올라감)
 
